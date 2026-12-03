@@ -16,11 +16,18 @@ Crea un archivo `.env` a partir de `.env.example`:
 RUSTFS_WEB_PORT=5002
 RUSTFS_SERVER_PORT=9002
 
-RUSTFS_ACCESS_KEY=rustfsadmin
-RUSTFS_SECRET_KEY=rustfsadmin
+RUSTFS_ACCESS_KEY=CAMBIAR
+RUSTFS_SECRET_KEY=CAMBIAR
 ```
 
-> Cambia `RUSTFS_ACCESS_KEY` y `RUSTFS_SECRET_KEY` antes de exponer el servicio en una red.
+> Generar `RUSTFS_ACCESS_KEY` y `RUSTFS_SECRET_KEY` aleatorios (ver `.env.example`) y dejar el `.env` con permisos `600`.
+> **Nunca** usar `rustfsadmin` (credencial por defecto, pública). Esta es la credencial **root**: sólo para administrar;
+> cada aplicación usa su propio usuario (ver [PROYECTOS.md](PROYECTOS.md)).
+
+### Versiones
+
+Las imágenes están fijadas en el bloque `x-images` de `compose.yaml`. Para actualizar RustFS cambiar el tag
+después de leer el [changelog](https://github.com/rustfs/rustfs/releases) y hacer un backup antes.
 
 ### Puertos
 
@@ -47,11 +54,11 @@ Inicia sesión con las credenciales definidas en `.env` (`RUSTFS_ACCESS_KEY` y `
 
 ### Configurar tu aplicación
 
-Configura tu aplicación para usar RustFS como almacenamiento S3 con los siguientes parámetros:
+Cada proyecto tiene su propio bucket y usuario: ver **[PROYECTOS.md](PROYECTOS.md)** (convención, alta con
+`sudo ./nuevo_proyecto.sh <proyecto>` y variables para la app).
 
-- **Endpoint**: `http://localhost:9002`
-- **Access Key**: valor de `RUSTFS_ACCESS_KEY`
-- **Secret Key**: valor de `RUSTFS_SECRET_KEY`
+- **Endpoint**: `http://<IP de la VM>:9002`
+- **Access Key / Secret Key**: las del usuario del proyecto (`credenciales/<bucket>.env`), **no** las root
 - **Region**: (cualquier valor, ej. `us-east-1`)
 - **Path style**: habilitado
 
@@ -68,7 +75,7 @@ Listar buckets:
 ```bash
 curl http://localhost:9002 \
   --aws-sigv4 "aws:amz:us-east-1:s3" \
-  -u "rustfsadmin:rustfsadmin"
+  -u "ACCESS_KEY:SECRET_KEY"
 ```
 
 ### Cliente mc (MinIO Client)
@@ -77,7 +84,7 @@ RustFS es compatible con `mc`:
 
 ```bash
 # Agregar el servidor como alias
-mc alias set rustfs http://localhost:9002 rustfsadmin rustfsadmin
+mc alias set rustfs http://localhost:9002 ACCESS_KEY SECRET_KEY
 
 # Crear un bucket
 mc mb rustfs/mi-bucket

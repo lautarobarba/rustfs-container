@@ -12,3 +12,9 @@ backup.log
 # Script Backup
 backup_rsync.sh
 backup_glacier.sh
+
+# Logs de RustFS
+logs
+
+# Credenciales de las apps (nuevo_proyecto.sh)
+credenciales
